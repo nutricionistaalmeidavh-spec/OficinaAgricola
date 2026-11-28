@@ -3,6 +3,11 @@ name: Vídeos · personas gravadas
 # Grava personas fictícias navegando na ArtiSys Oficina (PostgreSQL descartável, dados fictícios).
 # Saída: MP4 + timeline.json por persona nos Artifacts, prontos para o MoneyPrint editar.
 on:
+  push:
+    branches: [claude/video-personas]
+    paths:
+      - scripts/video-personas.mjs
+      - .github/workflows/video-personas.yml
   workflow_dispatch:
     inputs:
       persona:
