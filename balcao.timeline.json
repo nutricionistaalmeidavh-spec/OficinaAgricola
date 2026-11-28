@@ -1,0 +1,37 @@
+{
+  "persona": "balcao",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "marks": [
+    {
+      "label": "login",
+      "ms": 27
+    },
+    {
+      "label": "menu-vendas",
+      "ms": 5118
+    },
+    {
+      "label": "nova-venda",
+      "ms": 6519
+    },
+    {
+      "label": "escolher-peca",
+      "ms": 7904
+    },
+    {
+      "label": "previa-total",
+      "ms": 10362
+    },
+    {
+      "label": "confirmar-venda",
+      "ms": 12165
+    },
+    {
+      "label": "estoque-baixado",
+      "ms": 13356
+    }
+  ]
+}

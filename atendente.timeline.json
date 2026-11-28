@@ -1,0 +1,37 @@
+{
+  "persona": "atendente",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "marks": [
+    {
+      "label": "login",
+      "ms": 30
+    },
+    {
+      "label": "painel",
+      "ms": 5055
+    },
+    {
+      "label": "nova-os",
+      "ms": 6555
+    },
+    {
+      "label": "cadastro-cliente-veiculo",
+      "ms": 9193
+    },
+    {
+      "label": "defeito-relatado",
+      "ms": 19096
+    },
+    {
+      "label": "diagnostico",
+      "ms": 24733
+    },
+    {
+      "label": "fim",
+      "ms": 31951
+    }
+  ]
+}
