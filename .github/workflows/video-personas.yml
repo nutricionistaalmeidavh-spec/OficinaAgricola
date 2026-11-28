@@ -1,0 +1,73 @@
+name: Vídeos · personas gravadas
+
+# Grava personas fictícias navegando na ArtiSys Oficina (PostgreSQL descartável, dados fictícios).
+# Saída: MP4 + timeline.json por persona nos Artifacts, prontos para o MoneyPrint editar.
+on:
+  workflow_dispatch:
+    inputs:
+      persona:
+        description: "atendente, balcao ou all"
+        required: true
+        default: all
+        type: choice
+        options: [all, atendente, balcao]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-personas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: oficina_ci
+          POSTGRES_PASSWORD: ci-only-disposable
+          POSTGRES_DB: oficina_video
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U oficina_ci -d oficina_video"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Dependências e Chromium
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Gravar personas
+        env:
+          POSTGRES_TEST_URL: postgresql://oficina_ci:ci-only-disposable@127.0.0.1:5432/oficina_video
+        run: node scripts/video-personas.mjs "${{ inputs.persona }}" "$PWD/video-artifacts"
+      - name: Converter para MP4 (H.264, 30 fps)
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true
+          cd video-artifacts
+          for f in *.webm; do
+            ffmpeg -v error -y -i "$f" -r 30 -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -an "${f%.webm}.mp4"
+          done
+          ls -la
+      - name: Publicar Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oficina-personas-${{ github.run_number }}
+          path: |
+            video-artifacts/*.mp4
+            video-artifacts/*.timeline.json
+            video-artifacts/server.log
+          if-no-files-found: warn
+          retention-days: 14
