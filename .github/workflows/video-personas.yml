@@ -18,7 +18,7 @@ on:
         options: [all, atendente, balcao]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: video-personas-${{ github.ref }}
@@ -65,6 +65,18 @@ jobs:
             ffmpeg -v error -y -i "$f" -r 30 -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -an "${f%.webm}.mp4"
           done
           ls -la
+      - name: Publicar vídeos na branch video-assets (leitura pública, sem token)
+        run: |
+          rm -rf /tmp/va && mkdir /tmp/va
+          cp video-artifacts/*.mp4 video-artifacts/*.timeline.json /tmp/va/
+          cd /tmp/va
+          git init -q -b video-assets
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          printf 'Gravações fictícias geradas por video-personas.yml (run %s). Branch sobrescrita a cada execução.\n' "${{ github.run_id }}" > README.md
+          git add -A
+          git commit -q -m "personas gravadas (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" video-assets
       - name: Publicar Artifacts
         if: always()
         uses: actions/upload-artifact@v4
